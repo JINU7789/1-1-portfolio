@@ -22,6 +22,7 @@
 
   --radius: 12px;
   --transition: 0.3s ease;
+  --header-height: 64px;
 }
 [data-theme="dark"] {
   --color-bg: #0f172a;
@@ -40,6 +41,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
 }
 
 body {
@@ -63,4 +65,95 @@ a {
 
 ul {
   list-style: none;
+}
+/* ===== 헤더 ===== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-height);
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 100;
+}
+
+main {
+  padding-top: var(--header-height);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+.nav__logo {
+  margin-right: auto;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.nav__menu {
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  width: 100%;
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--transition);
+}
+
+.nav__menu.active {
+  max-height: 300px;
+}
+
+.nav__link {
+  display: block;
+  padding: var(--space-md);
+  text-align: center;
+}
+
+.nav__link:hover {
+  color: var(--color-primary);
+}
+
+.theme-toggle,
+.hamburger {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font-size: var(--fs-lg);
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .nav__menu {
+    position: static;
+    display: flex;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    background-color: transparent;
+    gap: var(--space-md);
+  }
+
+  .nav__link {
+    padding: var(--space-sm);
+  }
+
+  .hamburger {
+    display: none;
+  }
 }
