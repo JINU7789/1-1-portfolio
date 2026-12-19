@@ -24,6 +24,7 @@
   --transition: 0.3s ease;
   --header-height: 64px;
 }
+
 [data-theme="dark"] {
   --color-bg: #0f172a;
   --color-bg-alt: #1e293b;
@@ -33,6 +34,7 @@
   --color-border: #334155;
   --color-card: #1e293b;
 }
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -66,6 +68,7 @@ a {
 ul {
   list-style: none;
 }
+
 /* ===== 헤더 ===== */
 .header {
   position: fixed;
