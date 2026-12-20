@@ -72,3 +72,53 @@ themeToggle.addEventListener('click', () => {
 });
 
 renderTheme();
+
+// ===== 폼 검증 =====
+const contactForm = document.querySelector('#contact-form');
+const formSuccess = document.querySelector('#form-success');
+const fields = Array.from(contactForm.querySelectorAll('input, textarea'));
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validators = {
+  name: (value) => (value ? '' : '이름을 입력해주세요.'),
+  email: (value) => {
+    if (!value) return '이메일을 입력해주세요.';
+    if (!EMAIL_PATTERN.test(value)) return '이메일 형식이 올바르지 않습니다.';
+    return '';
+  },
+  message: (value) => (value ? '' : '메시지를 입력해주세요.'),
+};
+
+const showError = (field, message) => {
+  const errorEl = document.querySelector(`#${field.id}-error`);
+  errorEl.textContent = message;
+  field.classList.toggle('invalid', message !== '');
+};
+
+const validateField = (field) => {
+  const message = validators[field.id](field.value.trim());
+  showError(field, message);
+  return message === '';
+};
+
+fields.forEach((field) => {
+  field.addEventListener('input', () => {
+    if (field.classList.contains('invalid')) {
+      validateField(field);
+    }
+    formSuccess.textContent = '';
+  });
+});
+
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const results = fields.map((field) => validateField(field));
+  const isValid = results.every((ok) => ok);
+
+  if (!isValid) return;
+
+  const { name } = contactForm.elements;
+  formSuccess.textContent = `${name.value.trim()}님, 메시지가 전송되었습니다. 감사합니다!`;
+  contactForm.reset();
+});
