@@ -8,6 +8,7 @@ const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('.nav__link');
 const header = document.querySelector('#header');
 const scrollTopBtn = document.querySelector('#scroll-top');
+const themeToggle = document.querySelector('#theme-toggle');
 
 // ===== 햄버거 메뉴 =====
 const toggleMenu = () => {
@@ -47,3 +48,27 @@ handleScroll();
 scrollTopBtn.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// ===== 다크 모드 =====
+const THEME_KEY = 'theme';
+
+let theme = localStorage.getItem(THEME_KEY) || 'light';
+
+const renderTheme = () => {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', theme === 'dark' ? '라이트 모드 전환' : '다크 모드 전환');
+};
+
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, theme);
+  renderTheme();
+});
+
+renderTheme();
