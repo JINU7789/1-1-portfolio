@@ -1,8 +1,13 @@
+// ===== 기준값 (README에도 적기) =====
+const HEADER_SCROLL_THRESHOLD = 60;
+const SCROLL_TOP_THRESHOLD = 300;
 
 // ===== 요소 찾기 =====
 const hamburger = document.querySelector('#hamburger');
 const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('.nav__link');
+const header = document.querySelector('#header');
+const scrollTopBtn = document.querySelector('#scroll-top');
 
 // ===== 햄버거 메뉴 =====
 const toggleMenu = () => {
@@ -26,4 +31,19 @@ navLinks.forEach((link) => {
     hamburger.textContent = '☰';
     hamburger.setAttribute('aria-label', '메뉴 열기');
   });
+});
+
+// ===== 스크롤: 헤더 배경 + 맨 위로 버튼 =====
+const handleScroll = () => {
+  const { scrollY } = window;
+
+  header.classList.toggle('scrolled', scrollY >= HEADER_SCROLL_THRESHOLD);
+  scrollTopBtn.classList.toggle('show', scrollY >= SCROLL_TOP_THRESHOLD);
+};
+
+window.addEventListener('scroll', handleScroll);
+handleScroll();
+
+scrollTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
