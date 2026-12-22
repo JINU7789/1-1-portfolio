@@ -334,6 +334,39 @@ section h2 {
   box-shadow: var(--shadow-card-hover);
 }
 
+.card__title {
+  font-size: var(--fs-lg);
+  color: var(--color-primary);
+  word-break: break-all;
+}
+
+.card__desc {
+  flex-grow: 1;
+  color: var(--color-text-muted);
+}
+
+.card__meta {
+  display: flex;
+  gap: var(--space-md);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.card__link {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.status {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.status .btn {
+  margin-top: var(--space-md);
+}
+
 /* ===== Contact ===== */
 .contact__form {
   max-width: 600px;

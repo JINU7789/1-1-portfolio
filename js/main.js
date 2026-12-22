@@ -122,3 +122,57 @@ contactForm.addEventListener('submit', (event) => {
   formSuccess.textContent = `${name.value.trim()}님, 메시지가 전송되었습니다. 감사합니다!`;
   contactForm.reset();
 });
+
+// ===== GitHub 프로젝트 =====
+const projectsContainer = document.querySelector('#projects-container');
+
+let projectsState = {
+  status: 'loading',
+  repos: [],
+  errorMessage: '',
+};
+
+const setProjectsState = (newState) => {
+  projectsState = { ...projectsState, ...newState };
+  renderProjects();
+};
+
+const createCard = ({ name, description, html_url, language, stargazers_count }) => `
+  <article class="card">
+    <h3 class="card__title">${name}</h3>
+    <p class="card__desc">${description || '설명이 없습니다.'}</p>
+    <div class="card__meta">
+      <span>${language || '-'}</span>
+      <span>★ ${stargazers_count}</span>
+    </div>
+    <a href="${html_url}" class="card__link" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
+  </article>
+`;
+
+const renderProjects = () => {
+  const { status, repos, errorMessage } = projectsState;
+
+  if (status === 'loading') {
+    projectsContainer.innerHTML = '<p class="status">로딩 중...</p>';
+    return;
+  }
+
+  if (status === 'error') {
+    projectsContainer.innerHTML = `
+      <div class="status">
+        <p>프로젝트를 불러올 수 없습니다. (${errorMessage})</p>
+        <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (status === 'empty') {
+    projectsContainer.innerHTML = '<p class="status">표시할 프로젝트가 없습니다.</p>';
+    return;
+  }
+
+  projectsContainer.innerHTML = repos.map(createCard).join('');
+};
+
+renderProjects();
