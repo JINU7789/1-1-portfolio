@@ -125,6 +125,8 @@ contactForm.addEventListener('submit', (event) => {
 
 // ===== GitHub 프로젝트 =====
 const projectsContainer = document.querySelector('#projects-container');
+const GITHUB_USER = 'JINU7789';
+const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
 
 let projectsState = {
   status: 'loading',
@@ -175,4 +177,35 @@ const renderProjects = () => {
   projectsContainer.innerHTML = repos.map(createCard).join('');
 };
 
-renderProjects();
+const loadProjects = async () => {
+  setProjectsState({ status: 'loading' });
+
+  try {
+    const response = await fetch(REPOS_URL);
+
+    if (response.status === 403) {
+      throw new Error('요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요');
+    }
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const repos = data.filter((repo) => !repo.fork);
+
+    setProjectsState({
+      status: repos.length > 0 ? 'success' : 'empty',
+      repos,
+    });
+  } catch (error) {
+    setProjectsState({ status: 'error', errorMessage: error.message });
+  }
+};
+
+projectsContainer.addEventListener('click', (event) => {
+  if (event.target.id === 'retry-btn') {
+    loadProjects();
+  }
+});
+
+loadProjects();
