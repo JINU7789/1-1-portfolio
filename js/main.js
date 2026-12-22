@@ -155,11 +155,20 @@ fields.forEach((field) => {
     if (field.classList.contains('invalid')) {
       validateField(field);
     }
-    formSuccess.textContent = '';
+    showFormResult('');
   });
 });
 
-contactForm.addEventListener('submit', (event) => {
+// [보너스] Formspree로 실제 전송
+const FORMSPREE_URL = 'https://formspree.io/f/mwlbwewd';
+const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+const showFormResult = (message, isError = false) => {
+  formSuccess.textContent = message;
+  formSuccess.classList.toggle('form__success--error', isError);
+};
+
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const results = fields.map((field) => validateField(field));
@@ -168,8 +177,31 @@ contactForm.addEventListener('submit', (event) => {
   if (!isValid) return;
 
   const { name } = contactForm.elements;
-  formSuccess.textContent = `${name.value.trim()}님, 메시지가 전송되었습니다. 감사합니다!`;
-  contactForm.reset();
+  const senderName = name.value.trim();
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = '보내는 중...';
+  showFormResult('');
+
+  try {
+    const response = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      body: new FormData(contactForm),
+      headers: { Accept: 'application/json' },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    showFormResult(`${senderName}님, 메시지가 전송되었습니다. 감사합니다!`);
+    contactForm.reset();
+  } catch (error) {
+    showFormResult(`전송에 실패했습니다. 잠시 후 다시 시도해주세요. (${error.message})`, true);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send';
+  }
 });
 
 // ===== GitHub 프로젝트 =====
