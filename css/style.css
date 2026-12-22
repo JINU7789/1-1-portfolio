@@ -472,6 +472,49 @@ section h2 {
   transform: translateY(0);
 }
 
+/* ===== [보너스] 타이핑 효과 커서 ===== */
+.typing {
+  min-height: 1.6em;
+}
+
+.typing::after {
+  content: '|';
+  margin-left: 2px;
+  animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ===== [보너스] 언어별 필터 버튼 ===== */
+.projects__filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.filter-btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
 /* ===== 데스크톱 (1024px 이상) ===== */
 @media (min-width: 1024px) {
   :root {

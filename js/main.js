@@ -52,7 +52,10 @@ scrollTopBtn.addEventListener('click', () => {
 // ===== 다크 모드 =====
 const THEME_KEY = 'theme';
 
-let theme = localStorage.getItem(THEME_KEY) || 'light';
+// [보너스] 저장된 선택이 없으면 시스템(OS) 다크 모드 설정을 따름
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+let theme = localStorage.getItem(THEME_KEY) || (systemDark.matches ? 'dark' : 'light');
 
 const renderTheme = () => {
   if (theme === 'dark') {
@@ -71,7 +74,53 @@ themeToggle.addEventListener('click', () => {
   renderTheme();
 });
 
+systemDark.addEventListener('change', (event) => {
+  if (localStorage.getItem(THEME_KEY)) return;
+  theme = event.matches ? 'dark' : 'light';
+  renderTheme();
+});
+
 renderTheme();
+
+// ===== [보너스] 타이핑 효과 =====
+const typingTarget = document.querySelector('.hero__subtitle');
+const TYPING_PHRASES = [
+  '웹의 기초부터 차근차근 배우고 있습니다.',
+  'HTML, CSS, JavaScript로 직접 만듭니다.',
+  '어제보다 한 줄 더 나은 코드를 씁니다.',
+];
+const TYPING_SPEED = 80;
+const DELETING_SPEED = 40;
+const TYPING_PAUSE = 1800;
+
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+
+const typeLoop = () => {
+  const phrase = TYPING_PHRASES[phraseIndex];
+  charIndex += isDeleting ? -1 : 1;
+  typingTarget.textContent = phrase.slice(0, charIndex);
+
+  let delay = isDeleting ? DELETING_SPEED : TYPING_SPEED;
+
+  if (!isDeleting && charIndex === phrase.length) {
+    isDeleting = true;
+    delay = TYPING_PAUSE;
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    phraseIndex = (phraseIndex + 1) % TYPING_PHRASES.length;
+  }
+
+  setTimeout(typeLoop, delay);
+};
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduceMotion) {
+  typingTarget.classList.add('typing');
+  typingTarget.textContent = '';
+  typeLoop();
+}
 
 // ===== 폼 검증 =====
 const contactForm = document.querySelector('#contact-form');
@@ -125,6 +174,8 @@ contactForm.addEventListener('submit', (event) => {
 
 // ===== GitHub 프로젝트 =====
 const projectsContainer = document.querySelector('#projects-container');
+const projectsFilter = document.querySelector('#projects-filter');
+const ALL_FILTER = 'All';
 const GITHUB_USER = 'JINU7789';
 const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
 
@@ -132,6 +183,7 @@ let projectsState = {
   status: 'loading',
   repos: [],
   errorMessage: '',
+  filter: ALL_FILTER,
 };
 
 const setProjectsState = (newState) => {
@@ -151,8 +203,22 @@ const createCard = ({ name, description, html_url, language, stargazers_count })
   </article>
 `;
 
+// [보너스] 저장소 언어 목록으로 필터 버튼 만들기
+const renderFilterButtons = (repos, activeFilter) => {
+  const languages = [...new Set(repos.map(({ language }) => language || '기타'))];
+
+  return [ALL_FILTER, ...languages]
+    .map((lang) => `
+      <button type="button" class="filter-btn${lang === activeFilter ? ' active' : ''}" data-filter="${lang}">${lang}</button>
+    `)
+    .join('');
+};
+
 const renderProjects = () => {
-  const { status, repos, errorMessage } = projectsState;
+  const { status, repos, errorMessage, filter } = projectsState;
+
+  // [보너스] 성공일 때만 필터 버튼 표시
+  projectsFilter.innerHTML = status === 'success' ? renderFilterButtons(repos, filter) : '';
 
   if (status === 'loading') {
     projectsContainer.innerHTML = '<p class="status">로딩 중...</p>';
@@ -174,7 +240,11 @@ const renderProjects = () => {
     return;
   }
 
-  projectsContainer.innerHTML = repos.map(createCard).join('');
+  const visibleRepos = filter === ALL_FILTER
+    ? repos
+    : repos.filter(({ language }) => (language || '기타') === filter);
+
+  projectsContainer.innerHTML = visibleRepos.map(createCard).join('');
 };
 
 const loadProjects = async () => {
@@ -196,6 +266,7 @@ const loadProjects = async () => {
     setProjectsState({
       status: repos.length > 0 ? 'success' : 'empty',
       repos,
+      filter: ALL_FILTER,
     });
   } catch (error) {
     setProjectsState({ status: 'error', errorMessage: error.message });
@@ -205,6 +276,13 @@ const loadProjects = async () => {
 projectsContainer.addEventListener('click', (event) => {
   if (event.target.id === 'retry-btn') {
     loadProjects();
+  }
+});
+
+projectsFilter.addEventListener('click', (event) => {
+  const { filter } = event.target.dataset;
+  if (filter) {
+    setProjectsState({ filter });
   }
 });
 
