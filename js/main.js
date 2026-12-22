@@ -208,4 +208,23 @@ projectsContainer.addEventListener('click', (event) => {
   }
 });
 
+// ===== 스크롤 애니메이션 =====
+const OBSERVER_THRESHOLD = 0.2;
+
+const revealTargets = document.querySelectorAll('main section:not(.hero)');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: OBSERVER_THRESHOLD });
+
+revealTargets.forEach((section) => {
+  section.classList.add('reveal');
+  observer.observe(section);
+});
+
 loadProjects();

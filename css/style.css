@@ -460,6 +460,18 @@ section h2 {
   transform: translateY(0);
 }
 
+/* ===== 스크롤 애니메이션 ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* ===== 데스크톱 (1024px 이상) ===== */
 @media (min-width: 1024px) {
   :root {
